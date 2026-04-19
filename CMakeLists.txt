@@ -136,6 +136,7 @@ set(EXTENSION_SOURCES
     src/planner/sirius_physical_plan_generator.cpp
     src/planner/sirius_plan_aggregate.cpp
     src/planner/sirius_plan_column_data_get.cpp
+    src/planner/sirius_plan_distinct.cpp
     src/planner/sirius_plan_comparison_join.cpp
     src/planner/sirius_plan_cte.cpp
     src/planner/sirius_plan_delim_get.cpp

@@ -39,6 +39,8 @@ std::unique_ptr<Base> get_local_aggregation(cudf::aggregation::Kind kind)
     case cudf::aggregation::Kind::COUNT_VALID:
       return cudf::make_count_aggregation<Base>(cudf::null_policy::EXCLUDE);
     case cudf::aggregation::Kind::SUM: return cudf::make_sum_aggregation<Base>();
+    case cudf::aggregation::Kind::NTH_ELEMENT:
+      return cudf::make_nth_element_aggregation<Base>(0, cudf::null_policy::INCLUDE);
     default:
       throw std::runtime_error("Unsupported cudf aggregate kind in `get_local_aggregation()`: " +
                                std::to_string(static_cast<int>(kind)));

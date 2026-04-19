@@ -111,6 +111,8 @@ CudfAggregateDefinitions convert_duckdb_aggregates_to_cudf(
       agg_kind = cudf::aggregation::Kind::MIN;
     } else if (aggr.function.name == "max") {
       agg_kind = cudf::aggregation::Kind::MAX;
+    } else if (aggr.function.name == "first") {
+      agg_kind = cudf::aggregation::Kind::NTH_ELEMENT;
     } else {
       throw std::runtime_error("Unsupported aggregate function: " + aggr.function.name);
     }

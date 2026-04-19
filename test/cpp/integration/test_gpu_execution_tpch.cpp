@@ -2621,6 +2621,82 @@ TEST_CASE_METHOD(GPUExecutionParquetFixture,
 }
 
 //===----------------------------------------------------------------------===//
+// Distinct tests
+//===----------------------------------------------------------------------===//
+
+TEST_CASE_METHOD(GPUExecutionDuckDBFixture,
+                 "gpu_execution - distinct single column",
+                 "[integration][gpu_execution][distinct]")
+{
+  compare_gpu_vs_cpu("select distinct n_regionkey from nation order by n_regionkey;");
+}
+
+TEST_CASE_METHOD(GPUExecutionParquetFixture,
+                 "gpu_execution - distinct single column parquet",
+                 "[integration][gpu_execution][parquet][distinct]")
+{
+  compare_gpu_vs_cpu("select distinct n_regionkey from nation order by n_regionkey;");
+}
+
+TEST_CASE_METHOD(GPUExecutionDuckDBFixture,
+                 "gpu_execution - distinct with order by expression",
+                 "[integration][gpu_execution][distinct]")
+{
+  // Exercises DISTINCT with hidden ORDER BY expressions in the logical plan.
+  compare_gpu_vs_cpu("select distinct n_regionkey from nation order by n_regionkey + 1;");
+}
+
+TEST_CASE_METHOD(GPUExecutionParquetFixture,
+                 "gpu_execution - distinct with order by expression parquet",
+                 "[integration][gpu_execution][parquet][distinct]")
+{
+  compare_gpu_vs_cpu("select distinct n_regionkey from nation order by n_regionkey + 1;");
+}
+
+// TEST_CASE_METHOD(GPUExecutionDuckDBFixture,
+//                  "gpu_execution - distinct on with tie-breaking order",
+//                  "[integration][gpu_execution][distinct]")
+// {
+//   // Exercises DISTINCT ON path that carries non-group columns through FIRST(...)
+//   // with explicit ORDER BY tie-breaking.
+//   compare_gpu_vs_cpu(
+//     "select distinct on (c_nationkey) c_nationkey, c_custkey, c_name "
+//     "from customer "
+//     "order by c_nationkey, c_custkey desc;");
+// }
+
+// TEST_CASE_METHOD(GPUExecutionParquetFixture,
+//                  "gpu_execution - distinct on with tie-breaking order parquet",
+//                  "[integration][gpu_execution][parquet][distinct]")
+// {
+//   compare_gpu_vs_cpu(
+//     "select distinct on (c_nationkey) c_nationkey, c_custkey, c_name "
+//     "from customer "
+//     "order by c_nationkey, c_custkey desc;");
+// }
+
+TEST_CASE_METHOD(GPUExecutionDuckDBFixture,
+                 "gpu_execution - distinct expression target",
+                 "[integration][gpu_execution][distinct]")
+{
+  // Exercises DISTINCT over a computed expression in the select-list.
+  compare_gpu_vs_cpu(
+    "select distinct c_nationkey + 1 as nation_plus_one "
+    "from customer "
+    "order by nation_plus_one;");
+}
+
+TEST_CASE_METHOD(GPUExecutionParquetFixture,
+                 "gpu_execution - distinct expression target parquet",
+                 "[integration][gpu_execution][parquet][distinct]")
+{
+  compare_gpu_vs_cpu(
+    "select distinct c_nationkey + 1 as nation_plus_one "
+    "from customer "
+    "order by nation_plus_one;");
+}
+
+//===----------------------------------------------------------------------===//
 // Order by tests
 //===----------------------------------------------------------------------===//
 

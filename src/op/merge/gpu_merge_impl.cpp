@@ -267,6 +267,12 @@ std::shared_ptr<cucascade::data_batch> gpu_merge_impl::merge_grouped_aggregate(
           cudf::make_merge_sets_aggregation<cudf::groupby_aggregation>());
         break;
       }
+      case cudf::aggregation::Kind::NTH_ELEMENT: {
+        request.aggregations.push_back(
+          cudf::make_nth_element_aggregation<cudf::groupby_aggregation>(0,
+                                                                        cudf::null_policy::INCLUDE));
+        break;
+      }
       default:
         throw std::runtime_error(
           "Unsupported cudf aggregate kind in `merge_grouped_aggregate()`: " +
