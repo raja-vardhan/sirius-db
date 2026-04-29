@@ -9,6 +9,8 @@ python = ">=3.11"
 cuda-version = "13.*"
 rust = ">=1.89"
 pyarrow = ">=14"
+matplotlib = ">=3.8"
+numpy = ">=1.26"
 
 [system-requirements]
 cuda = "13"

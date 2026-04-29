@@ -101,6 +101,8 @@ set(EXTENSION_SOURCES
     src/op/sirius_physical_duckdb_scan.cpp
     src/op/sirius_physical_dummy_scan.cpp
     src/op/sirius_physical_empty_result.cpp
+    src/op/sirius_physical_distinct.cpp
+    src/op/sirius_physical_distinct_merge.cpp
     src/op/sirius_physical_filter.cpp
     src/op/sirius_physical_grouped_aggregate.cpp
     src/op/sirius_physical_grouped_aggregate_merge.cpp

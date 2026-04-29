@@ -21,6 +21,7 @@
 #include "op/sirius_physical_cte.hpp"
 #include "op/sirius_physical_delim_join.hpp"
 #include "op/sirius_physical_duckdb_scan.hpp"
+#include "op/sirius_physical_distinct.hpp"
 #include "op/sirius_physical_grouped_aggregate.hpp"
 #include "op/sirius_physical_grouped_aggregate_merge.hpp"
 #include "op/sirius_physical_hash_join.hpp"
@@ -387,7 +388,8 @@ void sirius_pipeline_converter::split_group_aggregate_sink(
   size_t pipeline_idx)
 {
   auto group_agg_op = current_pipeline->sink;
-  if (group_agg_op->type == op::SiriusPhysicalOperatorType::HASH_GROUP_BY) {
+  if (group_agg_op->type == op::SiriusPhysicalOperatorType::HASH_GROUP_BY ||
+      group_agg_op->type == op::SiriusPhysicalOperatorType::DISTINCT) {
     // Create a PARTITION operator
     auto partition_op =
       make_uniq<op::sirius_physical_partition>(current_pipeline->get_sink()->types,
@@ -700,7 +702,8 @@ void sirius_pipeline_converter::split_pipelines(
         sink_type == op::SiriusPhysicalOperatorType::NESTED_LOOP_JOIN) {
       split_join_sink(current_pipeline);
     } else if (sink_type == op::SiriusPhysicalOperatorType::HASH_GROUP_BY ||
-               sink_type == op::SiriusPhysicalOperatorType::UNGROUPED_AGGREGATE) {
+               sink_type == op::SiriusPhysicalOperatorType::UNGROUPED_AGGREGATE ||
+               sink_type == op::SiriusPhysicalOperatorType::DISTINCT) {
       split_group_aggregate_sink(current_pipeline, copied_scheduled, i);
     } else if (sink_type == op::SiriusPhysicalOperatorType::ORDER_BY) {
       split_order_by_sink(current_pipeline, copied_scheduled, i);
@@ -742,7 +745,8 @@ void sirius_pipeline_converter::wire_data_repositories()
     if (scheduled_[i]->sink->type == op::SiriusPhysicalOperatorType::MERGE_GROUP_BY ||
         scheduled_[i]->sink->type == op::SiriusPhysicalOperatorType::MERGE_SORT ||
         scheduled_[i]->sink->type == op::SiriusPhysicalOperatorType::MERGE_TOP_N ||
-        scheduled_[i]->sink->type == op::SiriusPhysicalOperatorType::MERGE_AGGREGATE) {
+        scheduled_[i]->sink->type == op::SiriusPhysicalOperatorType::MERGE_AGGREGATE ||
+        scheduled_[i]->sink->type == op::SiriusPhysicalOperatorType::MERGE_DISTINCT) {
       auto sink_op             = scheduled_[i]->get_sink().get();
       std::string_view port_id = "default";
       for (auto dependent_pipeline : source_to_pipelines[sink_op]) {

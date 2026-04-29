@@ -19,6 +19,7 @@
 #include "duckdb/planner/expression/bound_aggregate_expression.hpp"
 #include "duckdb/planner/expression/bound_reference_expression.hpp"
 #include "duckdb/planner/operator/logical_distinct.hpp"
+#include "op/sirius_physical_distinct.hpp"
 #include "op/sirius_physical_grouped_aggregate.hpp"
 #include "op/sirius_physical_projection.hpp"
 #include "planner/sirius_physical_plan_generator.hpp"
@@ -98,23 +99,31 @@ sirius_physical_plan_generator::create_plan(duckdb::LogicalDistinct& op)
   // as flat BoundReferenceExpressions (same pattern as create_plan(LogicalAggregate)).
   plan = extract_aggregate_expressions(std::move(plan), aggregates, groups, nullptr);
 
-  // Build the grouped aggregate operator (groups = distinct columns, no aggregates
-  // for plain SELECT DISTINCT).
-  auto group_by = duckdb::make_uniq_base<sirius::op::sirius_physical_operator,
-                                         sirius::op::sirius_physical_grouped_aggregate>(
-    context,
-    aggregate_types,
-    std::move(aggregates),
-    std::move(groups),
-    op.estimated_cardinality);
-  group_by->children.push_back(std::move(plan));
+  duckdb::unique_ptr<sirius::op::sirius_physical_operator> sink;
 
-  if (!requires_projection) { return group_by; }
+  if (aggregates.empty()) {
+    // Plain SELECT DISTINCT: use cudf::drop_duplicates directly — cheaper than groupby.
+    sink = duckdb::make_uniq_base<sirius::op::sirius_physical_operator,
+                                  sirius::op::sirius_physical_distinct>(aggregate_types,
+                                                                        op.estimated_cardinality);
+  } else {
+    // DISTINCT ON: carry non-distinct columns via FIRST() — requires grouped aggregate.
+    sink = duckdb::make_uniq_base<sirius::op::sirius_physical_operator,
+                                  sirius::op::sirius_physical_grouped_aggregate>(
+      context,
+      aggregate_types,
+      std::move(aggregates),
+      std::move(groups),
+      op.estimated_cardinality);
+  }
+  sink->children.push_back(std::move(plan));
+
+  if (!requires_projection) { return sink; }
 
   // Add a projection to restore the original column order expected by the parent.
   auto proj = duckdb::make_uniq<sirius::op::sirius_physical_projection>(
-    op.types, std::move(projections), group_by->estimated_cardinality);
-  proj->children.push_back(std::move(group_by));
+    op.types, std::move(projections), sink->estimated_cardinality);
+  proj->children.push_back(std::move(sink));
   return std::move(proj);
 }
 

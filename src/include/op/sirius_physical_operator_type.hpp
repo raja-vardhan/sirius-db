@@ -146,7 +146,9 @@ enum class SiriusPhysicalOperatorType : uint8_t {
   SORT_SAMPLE,
   DUCKDB_SCAN,
   PARQUET_SCAN,
-  ICEBERG_SCAN
+  ICEBERG_SCAN,
+  DISTINCT,
+  MERGE_DISTINCT
 };
 
 std::string SiriusPhysicalOperatorToString(SiriusPhysicalOperatorType type);

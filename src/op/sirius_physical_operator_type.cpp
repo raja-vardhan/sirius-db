@@ -114,6 +114,8 @@ std::string SiriusPhysicalOperatorToString(SiriusPhysicalOperatorType type)
     case SiriusPhysicalOperatorType::DUCKDB_SCAN: return "DUCKDB_SCAN";
     case SiriusPhysicalOperatorType::PARQUET_SCAN: return "PARQUET_SCAN";
     case SiriusPhysicalOperatorType::ICEBERG_SCAN: return "ICEBERG_SCAN";
+    case SiriusPhysicalOperatorType::DISTINCT: return "DISTINCT";
+    case SiriusPhysicalOperatorType::MERGE_DISTINCT: return "MERGE_DISTINCT";
     case SiriusPhysicalOperatorType::INVALID: break;
   }
   return "INVALID";

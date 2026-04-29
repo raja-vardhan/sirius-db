@@ -25,6 +25,8 @@
 #include "op/sirius_physical_cte.hpp"
 #include "op/sirius_physical_delim_join.hpp"
 #include "op/sirius_physical_duckdb_scan.hpp"
+#include "op/sirius_physical_distinct.hpp"
+#include "op/sirius_physical_distinct_merge.hpp"
 #include "op/sirius_physical_grouped_aggregate.hpp"
 #include "op/sirius_physical_grouped_aggregate_merge.hpp"
 #include "op/sirius_physical_hash_join.hpp"
@@ -239,6 +241,9 @@ duckdb::unique_ptr<op::sirius_physical_operator> sirius_engine::construct_sirius
     } else {
       throw std::runtime_error("Unsupported scan function: " + scan_physical_op.function.name);
     }
+  } else if (op->type == op::SiriusPhysicalOperatorType::DISTINCT) {
+    auto& distinct_op = op->Cast<op::sirius_physical_distinct>();
+    return duckdb::make_uniq<op::sirius_physical_distinct_merge>(&distinct_op);
   } else if (op->type == op::SiriusPhysicalOperatorType::HASH_GROUP_BY) {
     auto& group_by_physical_op = op->Cast<op::sirius_physical_grouped_aggregate>();
     return duckdb::make_uniq<op::sirius_physical_grouped_aggregate_merge>(&group_by_physical_op);

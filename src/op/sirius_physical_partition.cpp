@@ -20,6 +20,8 @@
 #include "duckdb/planner/expression/bound_reference_expression.hpp"
 #include "op/partition/gpu_partition_impl.hpp"
 #include "op/sirius_physical_concat.hpp"
+#include "op/sirius_physical_distinct.hpp"
+#include "op/sirius_physical_distinct_merge.hpp"
 #include "op/sirius_physical_grouped_aggregate_merge.hpp"
 #include "op/sirius_physical_hash_join.hpp"
 #include "pipeline/sirius_pipeline.hpp"
@@ -27,6 +29,7 @@
 #include <nvtx3/nvtx3.hpp>
 
 #include <mutex>
+#include <numeric>
 
 namespace sirius {
 namespace op {
@@ -130,6 +133,18 @@ void sirius_physical_partition::get_partition_keys_and_type(sirius_physical_oper
     _partition_type                  = PartitionType::HASH;
     auto& grouped_aggregate_merge_op = op->Cast<sirius_physical_grouped_aggregate_merge>();
     _partition_keys                  = grouped_aggregate_merge_op.get_output_grouping_indices();
+
+  } else if (op->type == SiriusPhysicalOperatorType::DISTINCT) {
+    _partition_type = PartitionType::HASH;
+    auto num_cols   = static_cast<int>(op->Cast<sirius_physical_distinct>().types.size());
+    _partition_keys.resize(num_cols);
+    std::iota(_partition_keys.begin(), _partition_keys.end(), 0);
+
+  } else if (op->type == SiriusPhysicalOperatorType::MERGE_DISTINCT) {
+    _partition_type = PartitionType::HASH;
+    auto num_cols   = static_cast<int>(op->Cast<sirius_physical_distinct_merge>().types.size());
+    _partition_keys.resize(num_cols);
+    std::iota(_partition_keys.begin(), _partition_keys.end(), 0);
 
   } else if (op->type == SiriusPhysicalOperatorType::CONCAT) {
     auto& parent_concat_op = op->Cast<sirius_physical_concat>();
